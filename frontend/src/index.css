@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-midnight-950: #040914;
+  --color-midnight-900: #060D1E;
+  --color-midnight-850: #0B152B;
+  --color-midnight-800: #101E3A;
+  --color-midnight-700: #162647;
+  --color-midnight-600: #1F3560;
+
+  --color-aqua-300: #5EEAD4;
+  --color-aqua-400: #2DD4BF;
+  --color-aqua-500: #14B8A6;
+  --color-aqua-600: #0D9488;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #1F3560;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #14B8A6;
+}
+
+/* Glass & elevated card helpers */
+.cf-card {
+  @apply rounded-2xl border transition-all duration-200;
+  @apply bg-white border-slate-200/80 shadow-sm;
+  @apply dark:bg-[#0B152B]/90 dark:border-[#1F3560]/70 dark:shadow-lg dark:shadow-black/20;
+}
+
+.cf-glass {
+  @apply backdrop-blur-xl border;
+  @apply bg-white/85 border-slate-200/80;
+  @apply dark:bg-[#0B152B]/75 dark:border-[#1F3560]/60;
+}
+
+.cf-input {
+  @apply w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition-all;
+  @apply bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20;
+  @apply dark:bg-[#060D1E]/90 dark:border-[#1F3560] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-teal-400 dark:focus:ring-teal-400/20;
+}
+
+.cf-btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
+  @apply bg-gradient-to-r from-teal-500 to-cyan-500 text-[#04121F] shadow-md shadow-teal-500/25 hover:from-teal-400 hover:to-cyan-400 active:scale-[0.98];
+}
+
+.cf-btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium border transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
+  @apply bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300;
+  @apply dark:bg-[#101E3A] dark:border-[#1F3560] dark:text-slate-200 dark:hover:bg-[#162647] dark:hover:border-teal-500/40;
+}
+
+.cf-btn-danger {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer;
+  @apply bg-rose-500/15 text-rose-600 border border-rose-500/30 hover:bg-rose-500/25;
+  @apply dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30 dark:hover:bg-rose-500/25;
+}
