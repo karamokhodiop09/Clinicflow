@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { BrandLogo } from '../../components/common/BrandLogo';
 import { useTheme } from '../../context/ThemeContext';
+import heroBg from '../../assets/hero-bg.jpg';
 
 const FEATURES = [
   {
@@ -132,10 +133,26 @@ export const LandingPage: React.FC = () => {
       </header>
 
       {/* Hero */}
-      <section className="relative pt-16 pb-20 sm:pt-24 sm:pb-28 px-4 sm:px-6">
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -top-32 left-1/2 -translate-x-1/2 h-[480px] w-[900px] rounded-full bg-teal-500/15 dark:bg-teal-500/10 blur-3xl" />
-          <div className="absolute top-40 -right-24 h-80 w-80 rounded-full bg-cyan-500/10 blur-3xl" />
+      <section className="relative overflow-hidden pt-16 pb-20 sm:pt-24 sm:pb-28 px-4 sm:px-6">
+        {/* Background Image */}
+        <img
+          src={heroBg}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-0 h-full w-full object-cover object-center scale-[1.01] transition-opacity duration-500"
+        />
+        {/* Comfort & Contrast Overlays (Dark + Light mode aware) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#F4F7FC]/95 via-[#F4F7FC]/82 to-[#F4F7FC]/55 dark:from-[#060D1E]/92 dark:via-[#060D1E]/72 dark:to-[#060D1E]/38"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#F4F7FC] dark:to-[#060D1E]"
+        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -top-32 left-1/3 -translate-x-1/2 h-[420px] w-[760px] rounded-full bg-teal-500/12 dark:bg-teal-500/10 blur-3xl" />
+          <div className="absolute bottom-0 right-0 h-72 w-72 rounded-full bg-cyan-500/10 blur-3xl" />
         </div>
 
         <div className="relative max-w-7xl mx-auto grid lg:grid-cols-12 gap-12 items-center">
@@ -177,7 +194,7 @@ export const LandingPage: React.FC = () => {
 
           {/* Preview mock card */}
           <div className="lg:col-span-5">
-            <div className="cf-card p-5 sm:p-6 relative overflow-hidden">
+            <div className="rounded-2xl border border-white/70 dark:border-[#1F3560]/80 bg-white/85 dark:bg-[#0B152B]/78 backdrop-blur-xl shadow-2xl shadow-slate-900/10 dark:shadow-black/40 p-5 sm:p-6 relative overflow-hidden">
               <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#1F3560]/70 pb-4 mb-4">
                 <div>
                   <div className="text-xs font-semibold uppercase tracking-wider text-teal-500">File intelligente en direct</div>
