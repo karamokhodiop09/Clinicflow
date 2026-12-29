@@ -26,9 +26,11 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { BrandLogo } from '../common/BrandLogo';
+import { UserAvatar } from '../common/UserAvatar';
+import { ProfilePhotoModal } from '../common/ProfilePhotoModal';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
-import { ROLE_LABELS, getInitials } from '../../utils/format';
+import { ROLE_LABELS } from '../../utils/format';
 
 interface NavItem {
   to: string;
@@ -67,6 +69,7 @@ export const AppShell: React.FC<{ variant: 'clinic' | 'super' }> = ({ variant })
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [siteMenuOpen, setSiteMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
 
   const items = variant === 'super'
     ? SUPER_NAV
@@ -191,15 +194,20 @@ export const AppShell: React.FC<{ variant: 'clinic' | 'super' }> = ({ variant })
         {/* User footer */}
         <div className="border-t border-slate-200 dark:border-[#1F3560]/60 p-3">
           <div className="flex items-center gap-2.5 px-2 py-1.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-midnight-700 to-teal-700 text-xs font-bold text-white border border-teal-500/30">
-              {getInitials(user?.name || 'CF')}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-xs font-bold text-slate-900 dark:text-white">{user?.name}</div>
-              <div className="truncate text-[10px] text-teal-600 dark:text-teal-400 font-medium">
-                {ROLE_LABELS[user?.role || ''] || user?.role}
+            <button
+              type="button"
+              onClick={() => setProfileOpen(true)}
+              className="group flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer rounded-xl hover:bg-slate-50 dark:hover:bg-[#101E3A]/60 p-1 -m-1 transition-colors"
+              title="Modifier mon profil et ma photo"
+            >
+              <UserAvatar name={user?.name || 'CF'} src={user?.avatar_url} size="md" editable />
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-xs font-bold text-slate-900 dark:text-white">{user?.name}</div>
+                <div className="truncate text-[10px] text-teal-600 dark:text-teal-400 font-medium">
+                  {ROLE_LABELS[user?.role || ''] || user?.role}
+                </div>
               </div>
-            </div>
+            </button>
             <button
               onClick={handleLogout}
               title="Se déconnecter"
@@ -245,6 +253,14 @@ export const AppShell: React.FC<{ variant: 'clinic' | 'super' }> = ({ variant })
             >
               {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
+            <button
+              type="button"
+              onClick={() => setProfileOpen(true)}
+              title="Mon profil & photo"
+              className="group rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/40 cursor-pointer"
+            >
+              <UserAvatar name={user?.name || 'CF'} src={user?.avatar_url} size="md" editable />
+            </button>
           </div>
         </header>
 
@@ -252,6 +268,8 @@ export const AppShell: React.FC<{ variant: 'clinic' | 'super' }> = ({ variant })
           <Outlet />
         </main>
       </div>
+
+      <ProfilePhotoModal open={profileOpen} onClose={() => setProfileOpen(false)} />
     </div>
   );
 };

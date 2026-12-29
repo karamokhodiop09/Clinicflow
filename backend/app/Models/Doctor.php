@@ -54,6 +54,7 @@ class Doctor extends Model
             'name' => $this->user?->name ?? 'Médecin',
             'email' => $this->user?->email ?? '',
             'phone' => $this->user?->phone ?? '',
+            'avatar_url' => $this->user?->avatar_url,
             'specialty' => $this->specialty,
             'license_number' => $this->license_number,
             'bio' => $this->bio,

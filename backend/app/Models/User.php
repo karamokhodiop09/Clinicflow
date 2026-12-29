@@ -17,8 +17,15 @@ class User extends Authenticatable
 
     protected $fillable = [
         'organization_id', 'clinic_id', 'name', 'email', 'phone',
-        'password', 'role', 'is_active',
+        'avatar_path', 'password', 'role', 'is_active',
     ];
+
+    protected $appends = ['avatar_url'];
+
+    public function getAvatarUrlAttribute(): ?string
+    {
+        return $this->avatar_path ? '/storage/' . ltrim($this->avatar_path, '/') : null;
+    }
 
     protected $hidden = [
         'password', 'remember_token',
@@ -77,6 +84,7 @@ class User extends Authenticatable
             'name' => $this->name,
             'email' => $this->email,
             'phone' => $this->phone,
+            'avatar_url' => $this->avatar_url,
             'role' => $this->role,
             'roles' => [$this->role],
             'is_active' => $this->is_active,

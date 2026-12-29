@@ -27,6 +27,7 @@ class StaffController extends Controller
                 'name' => $u->name,
                 'email' => $u->email,
                 'phone' => $u->phone,
+                'avatar_url' => $u->avatar_url,
                 'role' => $u->role,
                 'roles' => [$u->role],
                 'is_active' => $u->is_active,

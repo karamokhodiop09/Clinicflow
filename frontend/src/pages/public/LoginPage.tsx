@@ -5,6 +5,7 @@ import { BrandLogo } from '../../components/common/BrandLogo';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../components/common/Toast';
 import { getApiError } from '../../api/client';
+import heroBg from '../../assets/hero-bg.jpg';
 
 const DEMO_ACCOUNTS = [
   { label: 'Super Admin SaaS', email: 'superadmin@clinicflow.sn', role: 'Plateforme globale' },
@@ -41,25 +42,35 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="min-h-screen flex bg-[#F4F7FC] dark:bg-[#060D1E] text-slate-900 dark:text-slate-100">
-      {/* Left branding panel */}
-      <div className="hidden lg:flex lg:w-1/2 relative flex-col justify-between p-12 bg-gradient-to-br from-[#060D1E] via-[#0B152B] to-[#0D2B3E] text-white overflow-hidden">
-        <div className="absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-teal-500/20 blur-3xl" />
-        <div className="absolute top-16 -right-16 h-72 w-72 rounded-full bg-cyan-500/15 blur-3xl" />
+      {/* Left branding panel with background image */}
+      <div className="hidden lg:flex lg:w-1/2 relative flex-col justify-between p-12 text-white overflow-hidden">
+        <img
+          src={heroBg}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-0 h-full w-full object-cover object-[center_20%]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#060D1E]/92 via-[#0B152B]/80 to-[#0D2B3E]/72"
+        />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-teal-500/20 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute top-16 -right-16 h-72 w-72 rounded-full bg-cyan-500/15 blur-3xl" />
         <div className="relative z-10">
           <Link to="/"><BrandLogo subtitle="Plateforme SaaS Médicale" /></Link>
         </div>
         <div className="relative z-10 max-w-md">
-          <div className="inline-flex items-center gap-2 rounded-full border border-teal-400/30 bg-teal-500/10 px-3 py-1 text-xs text-teal-300 font-semibold mb-5">
+          <div className="inline-flex items-center gap-2 rounded-full border border-teal-400/30 bg-teal-500/15 backdrop-blur-sm px-3 py-1 text-xs text-teal-200 font-semibold mb-5">
             <ShieldCheck className="h-3.5 w-3.5" /> Architecture multi-tenant sécurisée
           </div>
-          <h2 className="font-display text-4xl font-extrabold leading-tight">
+          <h2 className="font-display text-4xl font-extrabold leading-tight drop-shadow-sm">
             Pilotez vos consultations et dossiers patients en toute sérénité.
           </h2>
-          <p className="mt-4 text-sm text-slate-300 leading-relaxed">
+          <p className="mt-4 text-sm text-slate-200 leading-relaxed">
             Isolation stricte des cliniques, journalisation complète des accès médicaux, gestion hybride des rendez-vous et tickets numériques en temps réel.
           </p>
         </div>
-        <div className="relative z-10 text-xs text-slate-400">
+        <div className="relative z-10 text-xs text-slate-300">
           Conforme aux bonnes pratiques de protection des données de santé au Sénégal.
         </div>
       </div>

@@ -51,6 +51,7 @@ export interface User {
   permissions?: string[];
   is_active: boolean;
   specialty?: string;
+  avatar_url?: string | null;
   avatar_initials?: string;
   organization?: Organization | null;
   clinic?: Clinic | null;
@@ -77,6 +78,7 @@ export interface Doctor {
   name: string;
   email: string;
   phone?: string;
+  avatar_url?: string | null;
   specialty: string;
   license_number?: string;
   bio?: string;

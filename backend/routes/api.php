@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\ClinicDashboardController;
 use App\Http\Controllers\Api\ConsultationController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PatientController;
+use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\PublicPortalController;
 use App\Http\Controllers\Api\QueueController;
 use App\Http\Controllers\Api\ReportController;
@@ -32,6 +33,13 @@ Route::post('/public/clinics/{slug}/book', [PublicPortalController::class, 'book
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/auth/me', [AuthController::class, 'me']);
     Route::post('/auth/logout', [AuthController::class, 'logout']);
+
+    // Profile & Avatar (all users including Super Admin)
+    Route::post('/profile/avatar', [ProfileController::class, 'updateAvatar']);
+    Route::delete('/profile/avatar', [ProfileController::class, 'deleteAvatar']);
+    Route::put('/profile', [ProfileController::class, 'updateProfile']);
+    Route::post('/staff/{id}/avatar', [ProfileController::class, 'updateStaffAvatar']);
+    Route::delete('/staff/{id}/avatar', [ProfileController::class, 'deleteStaffAvatar']);
 
     // Authenticated Patient Portal routes
     Route::get('/patient/appointments', [PublicPortalController::class, 'myAppointments']);

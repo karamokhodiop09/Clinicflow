@@ -139,12 +139,12 @@ export const LandingPage: React.FC = () => {
           src={heroBg}
           alt=""
           aria-hidden="true"
-          className="pointer-events-none select-none absolute inset-0 h-full w-full object-cover object-center scale-[1.01] transition-opacity duration-500"
+          className="pointer-events-none select-none absolute inset-0 h-full w-full object-cover object-[center_22%] scale-[1.01] transition-opacity duration-500"
         />
         {/* Comfort & Contrast Overlays (Dark + Light mode aware) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#F4F7FC]/95 via-[#F4F7FC]/82 to-[#F4F7FC]/55 dark:from-[#060D1E]/92 dark:via-[#060D1E]/72 dark:to-[#060D1E]/38"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#F4F7FC]/95 via-[#F4F7FC]/82 to-[#F4F7FC]/42 dark:from-[#060D1E]/94 dark:via-[#060D1E]/80 dark:to-[#060D1E]/48"
         />
         <div
           aria-hidden="true"

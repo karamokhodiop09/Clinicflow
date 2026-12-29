@@ -1,8 +1,10 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { UserCog, Plus, CalendarClock, Stethoscope, Shield } from 'lucide-react';
+import { UserCog, Plus, CalendarClock, Shield, Camera } from 'lucide-react';
 import { api, getApiError } from '../../api/client';
 import { StatusBadge } from '../../components/common/Badges';
 import { Modal } from '../../components/common/Modal';
+import { UserAvatar } from '../../components/common/UserAvatar';
+import { ProfilePhotoModal } from '../../components/common/ProfilePhotoModal';
 import { useToast } from '../../components/common/Toast';
 import { useAuth } from '../../context/AuthContext';
 import { DAY_NAMES, ROLE_LABELS } from '../../utils/format';
@@ -22,6 +24,7 @@ export const StaffPage: React.FC = () => {
 
   const [createStaffOpen, setCreateStaffOpen] = useState(false);
   const [excOpen, setExcOpen] = useState(false);
+  const [avatarTarget, setAvatarTarget] = useState<{ id: number; name: string; role: string; avatar_url?: string | null } | null>(null);
 
   const [staffForm, setStaffForm] = useState({
     name: '', email: '', phone: '', password: 'password', role: 'doctor', specialty: 'Médecine générale', consultation_duration: 20, service_id: '',
@@ -135,9 +138,18 @@ export const StaffPage: React.FC = () => {
             <div key={d.id} className="cf-card p-5 space-y-3">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/15 text-teal-500 border border-teal-500/25">
-                    <Stethoscope className="h-5 w-5" />
-                  </div>
+                  {hasRole('org_admin', 'clinic_admin') ? (
+                    <button
+                      type="button"
+                      onClick={() => setAvatarTarget({ id: d.user_id, name: d.name, role: 'doctor', avatar_url: d.avatar_url })}
+                      className="group cursor-pointer rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/40"
+                      title="Modifier la photo du médecin"
+                    >
+                      <UserAvatar name={d.name} src={d.avatar_url} size="lg" editable />
+                    </button>
+                  ) : (
+                    <UserAvatar name={d.name} src={d.avatar_url} size="lg" />
+                  )}
                   <div>
                     <h3 className="font-display font-bold text-sm">{d.name}</h3>
                     <div className="text-xs text-teal-600 dark:text-teal-400">{d.specialty}</div>
@@ -243,7 +255,22 @@ export const StaffPage: React.FC = () => {
             <tbody className="divide-y divide-slate-200/70 dark:divide-[#1F3560]/50">
               {staff.map((u) => (
                 <tr key={u.id}>
-                  <td className="px-4 py-3 font-bold">{u.name}</td>
+                  <td className="px-4 py-3 font-bold">
+                    <div className="flex items-center gap-2.5">
+                      <UserAvatar name={u.name} src={u.avatar_url} size="sm" />
+                      <span>{u.name}</span>
+                      {hasRole('org_admin', 'clinic_admin') && (
+                        <button
+                          type="button"
+                          onClick={() => setAvatarTarget({ id: u.id, name: u.name, role: u.role, avatar_url: u.avatar_url })}
+                          title="Modifier la photo"
+                          className="ml-1 rounded-lg p-1 text-slate-400 hover:bg-teal-500/15 hover:text-teal-500 transition-colors cursor-pointer"
+                        >
+                          <Camera className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </td>
                   <td className="px-4 py-3 text-slate-500">{u.email}</td>
                   <td className="px-4 py-3">
                     <span className="inline-flex items-center gap-1 rounded-full bg-teal-500/10 border border-teal-500/25 px-2.5 py-0.5 text-[11px] font-semibold text-teal-600 dark:text-teal-300">
@@ -315,6 +342,16 @@ export const StaffPage: React.FC = () => {
           </div>
         </form>
       </Modal>
+
+      <ProfilePhotoModal
+        open={!!avatarTarget}
+        onClose={() => setAvatarTarget(null)}
+        targetUser={avatarTarget}
+        onUpdated={() => {
+          load();
+          setAvatarTarget(null);
+        }}
+      />
     </div>
   );
 };
