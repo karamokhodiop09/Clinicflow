@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { Users, Plus, Search, FolderOpen, Phone, Calendar, MapPin, ShieldCheck } from 'lucide-react';
 import { api, getApiError } from '../../api/client';
 import { Modal } from '../../components/common/Modal';
+import { UserAvatar } from '../../components/common/UserAvatar';
+import { ProfilePhotoModal } from '../../components/common/ProfilePhotoModal';
 import { useToast } from '../../components/common/Toast';
 import { formatDate } from '../../utils/format';
 import type { Patient } from '../../types';
@@ -14,6 +16,7 @@ export const PatientsPage: React.FC = () => {
   const [birthDateFilter, setBirthDateFilter] = useState('');
   const [loading, setLoading] = useState(true);
   const [createOpen, setCreateOpen] = useState(false);
+  const [avatarTarget, setAvatarTarget] = useState<Patient | null>(null);
 
   const [form, setForm] = useState({
     first_name: '',
@@ -126,19 +129,31 @@ export const PatientsPage: React.FC = () => {
             <div key={p.id} className="cf-card p-5 flex flex-col justify-between hover:border-teal-500/40">
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <span className="font-mono text-xs font-bold text-teal-600 dark:text-teal-300 bg-teal-500/10 border border-teal-500/20 px-2.5 py-1 rounded-lg">
-                    {p.record_number}
-                  </span>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => setAvatarTarget(p)}
+                      className="group cursor-pointer rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/40"
+                      title="Modifier la photo du patient"
+                    >
+                      <UserAvatar name={p.full_name} src={p.avatar_url} size="lg" editable />
+                    </button>
+                    <div className="min-w-0">
+                      <span className="font-mono text-[11px] font-bold text-teal-600 dark:text-teal-300 bg-teal-500/10 border border-teal-500/20 px-2 py-0.5 rounded-md">
+                        {p.record_number}
+                      </span>
+                      <h3 className="mt-1 font-display text-base font-bold text-slate-900 dark:text-white truncate">
+                        {p.full_name}
+                      </h3>
+                    </div>
+                  </div>
                   {p.consent_shared_record && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-500 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded-full">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-500 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded-full shrink-0">
                       <ShieldCheck className="h-3 w-3" /> Multi-sites
                     </span>
                   )}
                 </div>
-                <h3 className="mt-3 font-display text-lg font-bold text-slate-900 dark:text-white">
-                  {p.full_name}
-                </h3>
-                <div className="mt-2 space-y-1.5 text-xs text-slate-500 dark:text-slate-400">
+                <div className="mt-3 space-y-1.5 text-xs text-slate-500 dark:text-slate-400">
                   <div className="flex items-center gap-2"><Phone className="h-3.5 w-3.5 text-teal-500" /> {p.phone}</div>
                   <div className="flex items-center gap-2"><Calendar className="h-3.5 w-3.5 text-teal-500" /> Né(e) le {formatDate(p.birth_date)} ({p.gender === 'M' ? 'H' : p.gender === 'F' ? 'F' : 'Autre'})</div>
                   <div className="flex items-center gap-2"><MapPin className="h-3.5 w-3.5 text-teal-500" /> {p.primary_clinic_name || p.city || 'Site principal'}</div>
@@ -204,6 +219,17 @@ export const PatientsPage: React.FC = () => {
           </div>
         </form>
       </Modal>
+
+      <ProfilePhotoModal
+        open={!!avatarTarget}
+        onClose={() => setAvatarTarget(null)}
+        targetUser={avatarTarget ? { id: avatarTarget.id, name: avatarTarget.full_name, role: 'patient', avatar_url: avatarTarget.avatar_url } : null}
+        customEndpoint={avatarTarget ? `/patients/${avatarTarget.id}/avatar` : undefined}
+        onUpdated={() => {
+          load();
+          setAvatarTarget(null);
+        }}
+      />
     </div>
   );
 };

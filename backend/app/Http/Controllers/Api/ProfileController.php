@@ -27,6 +27,11 @@ class ProfileController extends Controller
         $path = $request->file('avatar')->store('avatars', 'public');
         $user->update(['avatar_path' => $path]);
 
+        // Keep linked patient profile avatar synced if this user is a patient
+        if ($user->patientProfile) {
+            $user->patientProfile->update(['avatar_path' => $path]);
+        }
+
         AuditLogService::log(
             $user,
             'profile.avatar_updated',
@@ -55,6 +60,10 @@ class ProfileController extends Controller
         }
 
         $user->update(['avatar_path' => null]);
+
+        if ($user->patientProfile) {
+            $user->patientProfile->update(['avatar_path' => null]);
+        }
 
         AuditLogService::log(
             $user,

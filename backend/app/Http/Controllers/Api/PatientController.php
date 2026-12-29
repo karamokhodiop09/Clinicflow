@@ -10,6 +10,7 @@ use App\Services\AuditLogService;
 use App\Services\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class PatientController extends Controller
 {
@@ -189,5 +190,81 @@ class PatientController extends Controller
         AuditLogService::log($user, 'document.uploaded', 'patient', $patient->id, "Ajout document « {$doc->title} »", $user->organization_id, $user->clinic_id, $request);
 
         return response()->json(['document' => $doc], 201);
+    }
+
+    public function updateAvatar(Request $request, int $id): JsonResponse
+    {
+        $user = $request->user();
+        $patient = Patient::where('id', $id)
+            ->where('organization_id', $user->organization_id)
+            ->firstOrFail();
+
+        $request->validate([
+            'avatar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        if ($patient->avatar_path && Storage::disk('public')->exists($patient->avatar_path)) {
+            Storage::disk('public')->delete($patient->avatar_path);
+        }
+
+        $path = $request->file('avatar')->store('avatars', 'public');
+        $patient->update(['avatar_path' => $path]);
+
+        // Keep linked user account synced if the patient has an online account
+        if ($patient->user) {
+            $patient->user->update(['avatar_path' => $path]);
+        }
+
+        AuditLogService::log(
+            $user,
+            'patient.avatar_updated',
+            'patient',
+            $patient->id,
+            "Photo de profil mise à jour pour {$patient->record_number} ({$patient->full_name})",
+            $user->organization_id,
+            $user->clinic_id,
+            $request
+        );
+
+        return response()->json([
+            'message' => "Photo de profil mise à jour pour {$patient->full_name}.",
+            'avatar_url' => $patient->fresh()->avatar_url,
+            'patient' => $patient->fresh()->toApiArray(TenantContext::canAccessMedicalRecords($user)),
+        ]);
+    }
+
+    public function deleteAvatar(Request $request, int $id): JsonResponse
+    {
+        $user = $request->user();
+        $patient = Patient::where('id', $id)
+            ->where('organization_id', $user->organization_id)
+            ->firstOrFail();
+
+        if ($patient->avatar_path && Storage::disk('public')->exists($patient->avatar_path)) {
+            Storage::disk('public')->delete($patient->avatar_path);
+        }
+
+        $patient->update(['avatar_path' => null]);
+
+        if ($patient->user) {
+            $patient->user->update(['avatar_path' => null]);
+        }
+
+        AuditLogService::log(
+            $user,
+            'patient.avatar_removed',
+            'patient',
+            $patient->id,
+            "Photo de profil supprimée pour {$patient->record_number} ({$patient->full_name})",
+            $user->organization_id,
+            $user->clinic_id,
+            $request
+        );
+
+        return response()->json([
+            'message' => "Photo de profil supprimée pour {$patient->full_name}.",
+            'avatar_url' => null,
+            'patient' => $patient->fresh()->toApiArray(TenantContext::canAccessMedicalRecords($user)),
+        ]);
     }
 }

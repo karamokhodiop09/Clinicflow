@@ -3,6 +3,8 @@ import { useSearchParams } from 'react-router-dom';
 import { FolderLock, ShieldCheck, FileText, Lock, Stethoscope, Calendar, AlertTriangle } from 'lucide-react';
 import { api, getApiError } from '../../api/client';
 import { StatusBadge } from '../../components/common/Badges';
+import { UserAvatar } from '../../components/common/UserAvatar';
+import { ProfilePhotoModal } from '../../components/common/ProfilePhotoModal';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../components/common/Toast';
 import { formatDate, formatDateTime } from '../../utils/format';
@@ -26,6 +28,7 @@ export const MedicalRecordsPage: React.FC = () => {
   const [selectedId, setSelectedId] = useState<string>(params.get('patient_id') || '');
   const [record, setRecord] = useState<RecordPayload | null>(null);
   const [loading, setLoading] = useState(false);
+  const [avatarOpen, setAvatarOpen] = useState(false);
 
   useEffect(() => {
     api.get('/patients', { params: { per_page: 50 } }).then(({ data }) => {
@@ -99,7 +102,17 @@ export const MedicalRecordsPage: React.FC = () => {
                   <ShieldCheck className="h-3 w-3" /> Chiffré & tracé
                 </span>
               </div>
-              <h2 className="mt-3 font-display text-xl font-extrabold">{record.patient.full_name}</h2>
+              <div className="flex items-center gap-3.5 mt-3">
+                <button
+                  type="button"
+                  onClick={() => setAvatarOpen(true)}
+                  className="group cursor-pointer rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/40"
+                  title="Modifier la photo du patient"
+                >
+                  <UserAvatar name={record.patient.full_name} src={record.patient.avatar_url} size="lg" editable />
+                </button>
+                <h2 className="font-display text-xl font-extrabold">{record.patient.full_name}</h2>
+              </div>
               <div className="mt-3 space-y-2 text-xs text-slate-600 dark:text-slate-300">
                 <div><strong>Téléphone :</strong> {record.patient.phone}</div>
                 <div><strong>Naissance :</strong> {formatDate(record.patient.birth_date)}</div>
@@ -243,6 +256,17 @@ export const MedicalRecordsPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      <ProfilePhotoModal
+        open={avatarOpen}
+        onClose={() => setAvatarOpen(false)}
+        targetUser={record ? { id: record.patient.id, name: record.patient.full_name, role: 'patient', avatar_url: record.patient.avatar_url } : null}
+        customEndpoint={record ? `/patients/${record.patient.id}/avatar` : undefined}
+        onUpdated={() => {
+          if (selectedId) loadRecord(selectedId);
+          setAvatarOpen(false);
+        }}
+      />
     </div>
   );
 };

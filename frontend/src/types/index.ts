@@ -125,6 +125,7 @@ export interface Patient {
   first_name: string;
   last_name: string;
   full_name: string;
+  avatar_url?: string | null;
   birth_date: string;
   gender: 'M' | 'F' | 'O';
   phone: string;

@@ -18,6 +18,8 @@ import {
 import { api, getApiError } from '../../api/client';
 import { BrandLogo } from '../../components/common/BrandLogo';
 import { StatusBadge } from '../../components/common/Badges';
+import { UserAvatar } from '../../components/common/UserAvatar';
+import { ProfilePhotoModal } from '../../components/common/ProfilePhotoModal';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useToast } from '../../components/common/Toast';
@@ -43,6 +45,7 @@ export const PatientPortalPage: React.FC = () => {
   const [portal, setPortal] = useState<PortalData | null>(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<'book' | 'my-rdv' | 'account'>('book');
+  const [profileOpen, setProfileOpen] = useState(false);
 
   // Booking wizard state
   const [serviceId, setServiceId] = useState<number | ''>('');
@@ -213,9 +216,20 @@ export const PatientPortalPage: React.FC = () => {
               {theme === 'dark' ? 'Clair' : 'Sombre'}
             </button>
             {user ? (
-              <button onClick={logout} className="cf-btn-secondary !py-2 !px-3 text-xs">
-                <LogOut className="h-3.5 w-3.5" /> Déconnexion
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setProfileOpen(true)}
+                  className="group flex items-center gap-2 rounded-xl border border-slate-200 dark:border-[#1F3560] bg-slate-50 dark:bg-[#101E3A] pl-1.5 pr-3 py-1 hover:border-teal-500/40 transition-colors cursor-pointer"
+                  title="Modifier mon profil et ma photo"
+                >
+                  <UserAvatar name={user.name} src={user.avatar_url} size="sm" editable />
+                  <span className="hidden sm:inline text-xs font-semibold truncate max-w-[120px]">{user.name.split(' ')[0]}</span>
+                </button>
+                <button onClick={logout} className="cf-btn-secondary !py-2 !px-3 text-xs">
+                  <LogOut className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Déconnexion</span>
+                </button>
+              </div>
             ) : (
               <Link to="/login" className="cf-btn-secondary !py-2 !px-3 text-xs">
                 Connexion
@@ -274,6 +288,15 @@ export const PatientPortalPage: React.FC = () => {
           >
             <Clock className="h-3.5 w-3.5" /> Mes rendez-vous
           </button>
+          {user && (
+            <button
+              type="button"
+              onClick={() => setProfileOpen(true)}
+              className="cf-btn-secondary rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer whitespace-nowrap"
+            >
+              <User className="h-3.5 w-3.5" /> Mon profil & photo
+            </button>
+          )}
           {!user && (
             <button
               onClick={() => setTab('account')}
@@ -570,6 +593,8 @@ export const PatientPortalPage: React.FC = () => {
           </form>
         )}
       </main>
+
+      <ProfilePhotoModal open={profileOpen} onClose={() => setProfileOpen(false)} />
     </div>
   );
 };

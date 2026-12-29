@@ -10,13 +10,15 @@ import { ROLE_LABELS } from '../../utils/format';
 interface ProfilePhotoModalProps {
   open: boolean;
   onClose: () => void;
-  /** When set, admin updates a staff member's photo instead of own profile */
+  /** When set, admin updates a staff member's or patient's photo instead of own profile */
   targetUser?: {
     id: number;
     name: string;
     role: string;
     avatar_url?: string | null;
   } | null;
+  /** Optional custom API endpoint (e.g. /patients/12/avatar) */
+  customEndpoint?: string;
   onUpdated?: (avatarUrl: string | null) => void;
 }
 
@@ -24,13 +26,14 @@ export const ProfilePhotoModal: React.FC<ProfilePhotoModalProps> = ({
   open,
   onClose,
   targetUser,
+  customEndpoint,
   onUpdated,
 }) => {
   const { user, refreshUser } = useAuth();
   const { notify } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const isSelf = !targetUser || targetUser.id === user?.id;
+  const isSelf = !customEndpoint && (!targetUser || targetUser.id === user?.id);
   const displayUser = targetUser || user;
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -76,7 +79,7 @@ export const ProfilePhotoModal: React.FC<ProfilePhotoModalProps> = ({
     try {
       const fd = new FormData();
       fd.append('avatar', selectedFile);
-      const endpoint = isSelf ? '/profile/avatar' : `/staff/${targetUser!.id}/avatar`;
+      const endpoint = customEndpoint || (isSelf ? '/profile/avatar' : `/staff/${targetUser!.id}/avatar`);
       const { data } = await api.post(endpoint, fd, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
@@ -96,7 +99,7 @@ export const ProfilePhotoModal: React.FC<ProfilePhotoModalProps> = ({
   const handleRemove = async () => {
     setSaving(true);
     try {
-      const endpoint = isSelf ? '/profile/avatar' : `/staff/${targetUser!.id}/avatar`;
+      const endpoint = customEndpoint || (isSelf ? '/profile/avatar' : `/staff/${targetUser!.id}/avatar`);
       const { data } = await api.delete(endpoint);
       notify(data.message || 'Photo supprimée.', 'info');
       if (isSelf) await refreshUser();

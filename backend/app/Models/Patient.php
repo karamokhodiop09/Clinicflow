@@ -10,7 +10,7 @@ class Patient extends Model
 {
     protected $fillable = [
         'organization_id', 'primary_clinic_id', 'user_id', 'record_number',
-        'first_name', 'last_name', 'birth_date', 'gender', 'phone', 'email',
+        'first_name', 'last_name', 'birth_date', 'gender', 'phone', 'avatar_path', 'email',
         'address', 'city', 'blood_group', 'allergies', 'chronic_conditions',
         'emergency_contact_name', 'emergency_contact_phone', 'consent_shared_record',
     ];
@@ -20,7 +20,20 @@ class Patient extends Model
         'consent_shared_record' => 'boolean',
     ];
 
-    protected $appends = ['full_name'];
+    protected $appends = ['full_name', 'avatar_url'];
+
+    public function getAvatarUrlAttribute(): ?string
+    {
+        if ($this->avatar_path) {
+            return '/storage/' . ltrim($this->avatar_path, '/');
+        }
+        return $this->user?->avatar_url;
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function getFullNameAttribute(): string
     {
@@ -54,7 +67,7 @@ class Patient extends Model
 
     public function toApiArray(bool $includeMedical = true): array
     {
-        $this->loadMissing('primaryClinic');
+        $this->loadMissing(['primaryClinic', 'user']);
         $base = [
             'id' => $this->id,
             'organization_id' => $this->organization_id,
@@ -64,6 +77,7 @@ class Patient extends Model
             'first_name' => $this->first_name,
             'last_name' => $this->last_name,
             'full_name' => $this->full_name,
+            'avatar_url' => $this->avatar_url,
             'birth_date' => $this->birth_date?->toDateString(),
             'gender' => $this->gender,
             'phone' => $this->phone,

@@ -73,6 +73,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/patients', [PatientController::class, 'store']);
     Route::get('/patients/{id}/record', [PatientController::class, 'record']);
     Route::post('/patients/{id}/documents', [PatientController::class, 'uploadDocument']);
+    Route::post('/patients/{id}/avatar', [PatientController::class, 'updateAvatar']);
+    Route::delete('/patients/{id}/avatar', [PatientController::class, 'deleteAvatar']);
 
     // Structured Consultations
     Route::get('/consultations', [ConsultationController::class, 'index']);
